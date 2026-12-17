@@ -1,13 +1,20 @@
 {
   "version": 1,
-  "revision": "verification-retrait-20261217",
+  "revision": "verification-ajout-final-20261217",
   "order": [
     "expertises",
+    "upload-test-partage-final-20261217",
     "activations",
     "mots-fleches",
     "emoji",
     "glace",
     "team"
   ],
-  "images": {}
+  "images": {
+    "upload-test-partage-final-20261217": {
+      "path": "feed/images/upload-test-partage-final-20261217.png",
+      "sha": "026620cc7c7f4b082683f451d81c8d1b33f90cba",
+      "alt": "Image temporaire de vérification du partage"
+    }
+  }
 }
