@@ -6,7 +6,7 @@ Reproduction du profil sombre **@anekdotefr**, avec un aperçu iPhone et un édi
 
 [Ouvrir le feed sur GitHub Pages](https://raphaeldumaslevillain-commits.github.io/FEED-INSTA/). Aucun serveur local n’est nécessaire.
 
-GitHub Pages publie automatiquement la racine de la branche `main`. Le fichier `.nojekyll` conserve le site HTML/CSS/JavaScript tel quel. Les imports et compositions restent stockés dans votre navigateur.
+GitHub Pages publie automatiquement la racine de la branche `main`. Le fichier `.nojekyll` conserve le site HTML/CSS/JavaScript tel quel. La composition publiée est commune aux visiteurs ; les brouillons sont locaux.
 
 ## Ouvrir l’aperçu local
 
@@ -17,6 +17,17 @@ npm run dev
 ```
 
 L’aperçu est alors disponible sur `http://127.0.0.1:4173`. Pour choisir un autre port : `npm run dev -- --port 8080`.
+
+## Partager la composition dans GitHub
+
+Le lien public affiche la composition publiée sur la branche [`feed-data`](https://github.com/raphaeldumaslevillain-commits/FEED-INSTA/tree/feed-data). Il se consulte sans compte ni jeton. L’ordre est enregistré dans `feed/composition.json`, et une photo ajoutée est un fichier dans `feed/images/`.
+
+1. Ouvrir **mode éditeur**, puis **Connecter GitHub**.
+2. Sur GitHub, créer un **jeton à accès limité** avec une expiration courte, sélectionner uniquement **FEED-INSTA** et donner **Contents → Read and write**. Aucun autre droit supplémentaire n’est nécessaire.
+3. Coller le jeton dans le champ du site et cliquer **Connecter**. Le jeton reste en mémoire dans cet onglet et n’est envoyé qu’à l’API officielle de GitHub. À la réouverture, une nouvelle connexion est nécessaire pour écrire.
+4. Ajouter, déplacer ou retirer des photos. Les changements sont publiés automatiquement en étant connecté. Un brouillon antérieur reste local tant que vous n’avez pas cliqué **Publier le brouillon sur GitHub**. La confirmation verte s’affiche une fois le commit enregistré.
+
+Les suppressions retirent les fichiers de la composition actuelle et de la branche active. Git peut conserver des versions précédentes dans son historique : n’utilisez pas ce dépôt public pour des photos confidentielles. Une composition modifiée entre-temps par un autre éditeur n’est pas écrasée automatiquement. Rechargez pour voir la version publique ; le brouillon reste accessible en mode éditeur.
 
 ## Mode éditeur
 
@@ -30,7 +41,7 @@ L’aperçu est alors disponible sur `http://127.0.0.1:4173`. Pour choisir un au
 - Seuls les faux posts importés peuvent être supprimés. **Annuler** restaure la dernière opération ; **Réinitialiser** restaure les six posts d’origine et peut aussi être annulé.
 - Désactiver le mode éditeur pour retrouver l’aperçu. Les stories et les posts conservent leur survol, sans ouvrir de contenu ou naviguer vers Instagram.
 
-Chaque import, déplacement, suppression et réinitialisation déclenche une sauvegarde automatique des photos et de leur ordre dans IndexedDB, sur le même navigateur et le même appareil, sans envoi vers un serveur. Les images reviennent après fermeture puis réouverture du site, et le mode éditeur reste désactivé lors du chargement. Les anciennes sauvegardes sont reprises automatiquement.
+Chaque modification est d’abord enregistrée dans le navigateur. Les anciennes sauvegardes sont reprises en tant que brouillons. En rouvrant le site, le mode aperçu montre la version partagée et le mode éditeur permet de reprendre un éventuel brouillon local.
 
 Le panneau indique « Enregistrement… », puis confirme la sauvegarde seulement quand elle est terminée. Si elle échoue, un bouton permet de réessayer et le navigateur avertit avant de quitter avec des modifications non enregistrées. Un échec de lecture ne remplace pas la sauvegarde existante. La protection contre l’effacement automatique du stockage est demandée aux navigateurs compatibles ; le navigateur garde le contrôle de cette autorisation. En navigation privée ou après effacement volontaire des données du site, les données ne peuvent pas être conservées. Si IndexedDB est indisponible, un repli sur le stockage simple du navigateur est utilisé, avec une capacité limitée.
 
@@ -62,6 +73,7 @@ npm run check
 - `styles.css` : reproduction visuelle, survols et adaptation aux écrans.
 - `model.js` : données initiales et règles de déplacement qui protègent l’épingle.
 - `app.js` : imports, drag-and-drop, commandes au clavier, annulation et état de sauvegarde.
+- `shared-feed.js` : lecture publique de la branche `feed-data` et enregistrement des fichiers et de l’ordre dans un même commit.
 - `storage.js` : enregistrements atomiques dans IndexedDB, migration des anciennes compositions et repli en cas d’indisponibilité.
 - `scripts/serve.cjs` : serveur local pour l’aperçu et les tests.
 

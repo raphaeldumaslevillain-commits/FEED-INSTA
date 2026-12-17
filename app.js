@@ -18,6 +18,28 @@
   const undoButton = document.querySelector("#undo");
   const saveNote = document.querySelector(".save-note");
   const retrySave = document.querySelector("#retry-save");
+  const shared =
+    params.get("sandbox") === "1" || !/^https?:$/.test(location.protocol)
+      ? null
+      : window.SharedFeed.create();
+  const sharedControls = document.querySelector("#shared-controls");
+  const sharedStatus = document.querySelector("#shared-status");
+  const githubForm = document.querySelector("#github-form");
+  const githubToken = document.querySelector("#github-token");
+  const githubConnect = document.querySelector("#github-connect");
+  const githubConnection = document.querySelector("#github-connection");
+  const disconnect = document.querySelector("#github-disconnect");
+  const publishDraft = document.querySelector("#publish-draft");
+  let publishedPosts = model.fresh();
+  let publishedRevision = null;
+  let draftBase = null;
+  let pending = false;
+  let credential = null;
+  let writer = null;
+  let posting = false;
+  let refreshJob = null;
+  let draftSerial = 0;
+  let publicationConflict = false;
   let saveVersion = 0;
   let dirty = false;
   let ready = false;
@@ -35,12 +57,170 @@
     status.textContent = message;
     status.classList.toggle("error", error);
   }
+  function shareMessage(text, state = "") {
+    sharedStatus.textContent = text;
+    sharedStatus.dataset.state = state;
+  }
+  function shareControls() {
+    if (!shared) return;
+    sharedControls.hidden = false;
+    githubConnection.hidden = Boolean(credential);
+    disconnect.hidden = !credential;
+    disconnect.disabled = posting;
+    publishDraft.hidden = !credential || !pending;
+    publishDraft.disabled = posting;
+    publishDraft.textContent = publicationConflict
+      ? "Remplacer la composition publiée…"
+      : "Publier le brouillon sur GitHub";
+  }
+  function syncMetadata() {
+    return { pending, base: draftBase };
+  }
+  function readPublished() {
+    if (!shared || refreshJob) return refreshJob;
+    const revisionAtStart = publishedRevision;
+    refreshJob = shared
+      .publicManifest()
+      .then((manifest) => {
+        if (posting || publishedRevision !== revisionAtStart) return;
+        publishedPosts = window.SharedFeed.postsFor(manifest, model);
+        publishedRevision = manifest.revision;
+        if (!pending) {
+          posts = publishedPosts;
+          history.length = 0;
+          draftBase = publishedRevision;
+        }
+        if (!pending && !credential)
+          shareMessage(
+            "Connectez GitHub pour publier vos modifications. Les visiteurs peuvent consulter le feed librement.",
+          );
+        render();
+      })
+      .catch(() => {
+        if (publishedRevision === null)
+          shareMessage(
+            "La composition partagée est momentanément indisponible. Réessayez en rouvrant la page.",
+            "error",
+          );
+      })
+      .finally(() => {
+        refreshJob = null;
+      });
+    return refreshJob;
+  }
+  async function sendDraft() {
+    if (!credential || !pending || posting) return;
+    posting = true;
+    shareControls();
+    shareMessage("Publication sur GitHub…", "busy");
+    let sentSerial;
+    try {
+      do {
+        sentSerial = draftSerial;
+        const snapshot = posts;
+        const manifest = await shared.publish(credential, snapshot, draftBase);
+        publishedPosts = window.SharedFeed.postsFor(manifest, model);
+        publishedRevision = manifest.revision;
+        draftBase = publishedRevision;
+        pending = draftSerial !== sentSerial;
+        if (!pending) posts = publishedPosts;
+        await save();
+        render();
+      } while (pending && credential);
+      publicationConflict = false;
+      shareMessage(
+        "Publié sur GitHub. Le lien partagé affiche cette composition.",
+        "published",
+      );
+    } catch (error) {
+      publicationConflict = error.code === "conflict";
+      shareMessage(
+        `${error.message} Vos changements restent dans ce navigateur s’ils ont été enregistrés localement.`,
+        "error",
+      );
+    } finally {
+      posting = false;
+      shareControls();
+    }
+  }
+  githubForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!shared || githubConnect.disabled) return;
+    const token = githubToken.value.trim();
+    githubToken.value = "";
+    githubConnect.disabled = true;
+    shareMessage("Connexion à GitHub…", "busy");
+    try {
+      writer = await shared.connect(token);
+      credential = token;
+      githubConnection.open = false;
+      shareMessage(
+        pending
+          ? `Connecté : ${writer}. Vous pouvez publier le brouillon de ce navigateur.`
+          : `Connecté : ${writer}. Les prochaines modifications seront publiées automatiquement.`,
+      );
+    } catch (error) {
+      shareMessage(error.message, "error");
+    } finally {
+      githubConnect.disabled = false;
+      shareControls();
+    }
+  });
+  disconnect.addEventListener("click", () => {
+    credential = null;
+    writer = null;
+    githubConnection.open = false;
+    shareMessage(
+      pending
+        ? "Déconnecté. Votre brouillon reste local."
+        : "GitHub déconnecté.",
+    );
+    shareControls();
+  });
+  publishDraft.addEventListener("click", async () => {
+    if (!credential || posting) return;
+    if (publicationConflict) {
+      if (
+        !window.confirm(
+          "Remplacer la composition partagée par votre brouillon ? Les photos absentes de votre brouillon seront retirées du feed public.",
+        )
+      )
+        return;
+      const token = credential;
+      try {
+        const revision = await shared.latestRevision(token);
+        if (credential !== token || posting) return;
+        draftBase = revision;
+        publicationConflict = false;
+      } catch (error) {
+        shareMessage(error.message, "error");
+        return;
+      }
+    }
+    sendDraft();
+  });
+  function changed() {
+    if (shared) {
+      if (!pending) draftBase = publishedRevision || window.SharedFeed.INITIAL;
+      pending = true;
+      draftSerial++;
+      shareControls();
+      if (!credential)
+        shareMessage(
+          "Brouillon local. Connectez GitHub pour le rendre visible sur le lien partagé.",
+        );
+    }
+    save();
+    if (credential && !publicationConflict) sendDraft();
+  }
   function savedNote(backend) {
     retrySave.textContent = "Réessayer la sauvegarde";
     saveNote.dataset.state = "saved";
     saveNote.textContent =
       backend === "indexeddb"
-        ? "Photos et composition enregistrées. Vous les retrouverez à la prochaine ouverture dans ce navigateur."
+        ? shared && pending
+          ? "Brouillon enregistré dans ce navigateur."
+          : "Photos et composition enregistrées. Vous les retrouverez à la prochaine ouverture dans ce navigateur."
         : "Composition enregistrée dans ce navigateur. Le stockage des photos est limité ici.";
     retrySave.hidden = true;
   }
@@ -51,7 +231,7 @@
     saveNote.textContent = "Enregistrement des photos et de la composition…";
     retrySave.hidden = true;
     return storage
-      .save(posts)
+      .save(posts, shared ? syncMetadata() : undefined)
       .then((result) => {
         if (version !== saveVersion) return;
         dirty = false;
@@ -73,7 +253,7 @@
     ready ? save() : loadComposition(),
   );
   window.addEventListener("beforeunload", (event) => {
-    if (!dirty) return;
+    if (!dirty && !posting) return;
     event.preventDefault();
     event.returnValue = "";
   });
@@ -108,7 +288,8 @@
   function render() {
     const activeId = document.activeElement?.closest(".post")?.dataset.id;
     const fragment = document.createDocumentFragment();
-    for (const post of posts) {
+    const displayedPosts = shared && !editing ? publishedPosts : posts;
+    for (const post of displayedPosts) {
       const card = document.createElement("figure");
       card.className = "post";
       card.dataset.id = post.id;
@@ -156,9 +337,12 @@
       fragment.append(card);
     }
     grid.replaceChildren(fragment);
-    grid.setAttribute("aria-label", `${posts.length} publications du feed`);
+    grid.setAttribute(
+      "aria-label",
+      `${displayedPosts.length} publications du feed`,
+    );
     document.querySelector("#publication-count").textContent =
-      541 + posts.filter((p) => p.uploaded).length;
+      541 + displayedPosts.filter((p) => p.uploaded).length;
     updateControls();
     if (activeId && editing)
       grid
@@ -170,7 +354,7 @@
     history.push(posts);
     if (history.length > 30) history.shift();
     posts = nextPosts;
-    save();
+    changed();
     render();
     announce(message);
   }
@@ -201,7 +385,14 @@
     toggle.setAttribute("aria-pressed", String(editing));
     controls.hidden = !editing;
     input.disabled = !editing;
-    announce(editing ? "Mode éditeur activé." : "Mode aperçu activé.");
+    announce(
+      editing && shared && pending
+        ? "Brouillon restauré dans l’éditeur."
+        : editing
+          ? "Mode éditeur activé."
+          : "Mode aperçu activé.",
+    );
+    if (shared && !editing && !posting) readPublished();
     render();
   });
   grid.addEventListener("click", (event) => {
@@ -250,7 +441,7 @@
     if (!editing || !history.length) return;
     posts = history.pop();
     selectedId = null;
-    save();
+    changed();
     render();
     announce("Dernière modification annulée.");
   });
@@ -524,6 +715,23 @@
       .load()
       .then(async (result) => {
         if (result.posts) posts = model.restore(result.posts);
+        if (shared) {
+          pending = Boolean(
+            result.posts &&
+              (result.sync
+                ? result.sync.pending
+                : JSON.stringify(posts) !== JSON.stringify(model.fresh())),
+          );
+          draftBase = pending
+            ? result.sync?.base || window.SharedFeed.INITIAL
+            : null;
+          if (pending)
+            shareMessage(
+              "Brouillon local retrouvé. Connectez GitHub pour le publier.",
+            );
+          shareControls();
+          await readPublished();
+        }
         render();
         ready = true;
         if (result.posts) announce("Votre composition a été restaurée.");
@@ -554,4 +762,7 @@
       .finally(() => grid.setAttribute("aria-busy", "false"));
   }
   loadComposition();
+  window.addEventListener("focus", () => {
+    if (shared && ready && !editing && !posting) readPublished();
+  });
 })();

@@ -58,7 +58,7 @@
           );
       });
     }
-    async function write(posts) {
+    async function write(posts, sync) {
       const db = await database();
       return new Promise((resolve, reject) => {
         let transaction;
@@ -72,7 +72,7 @@
         }
         transaction
           .objectStore(storeName)
-          .put({ version: 2, posts, savedAt: Date.now() }, "current");
+          .put({ version: 2, posts, sync, savedAt: Date.now() }, "current");
         transaction.oncomplete = () => resolve({ backend: "indexeddb" });
         transaction.onabort = () =>
           reject(transaction.error || new Error("Enregistrement interrompu."));
@@ -82,7 +82,11 @@
       const raw = root.localStorage.getItem(legacyKey);
       if (!raw) return null;
       const value = JSON.parse(raw);
-      return Array.isArray(value) ? value : null;
+      return Array.isArray(value)
+        ? { posts: value }
+        : value?.version === 2 && Array.isArray(value.posts)
+          ? value
+          : null;
     }
     async function load() {
       try {
@@ -94,14 +98,20 @@
         // A failed read of an existing database must not overwrite its saved photos.
         const saved = await read();
         if (saved?.version === 2 && Array.isArray(saved.posts))
-          return { posts: saved.posts, backend, migrate: false };
+          return {
+            posts: saved.posts,
+            sync: saved.sync,
+            backend,
+            migrate: false,
+          };
       }
       try {
-        const posts = legacy();
+        const saved = legacy();
         return {
-          posts,
+          posts: saved?.posts || null,
+          sync: saved?.sync,
           backend,
-          migrate: Boolean(posts) && backend === "indexeddb",
+          migrate: Boolean(saved) && backend === "indexeddb",
         };
       } catch (_) {
         // An inaccessible legacy store must not disable a working IndexedDB.
@@ -112,17 +122,22 @@
         };
       }
     }
-    function save(posts) {
+    function save(posts, sync) {
       // Capture now; queued writes must never read a later mutable array.
       const snapshot = posts.map((post) => ({ ...post }));
       const operation = queue
         .catch(() => {})
         .then(async () => {
           if (backend === "localStorage") {
-            root.localStorage.setItem(legacyKey, JSON.stringify(snapshot));
+            root.localStorage.setItem(
+              legacyKey,
+              JSON.stringify(
+                sync ? { version: 2, posts: snapshot, sync } : snapshot,
+              ),
+            );
             return { backend };
           }
-          const result = await write(snapshot);
+          const result = await write(snapshot, sync);
           // Remove the old copy only after the durable transaction succeeds.
           try {
             root.localStorage.removeItem(legacyKey);

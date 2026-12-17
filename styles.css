@@ -973,3 +973,64 @@ body.reference-view {
 .retry-save:hover {
   background: #f0f1f3;
 }
+
+.shared-controls {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid #e6e8ed;
+  border-radius: 9px;
+  background: #f9fafb;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #242831;
+}
+.shared-kicker {
+  font-weight: 700;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  margin: 0 0 4px;
+}
+.shared-controls summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+  font-weight: 650;
+}
+.shared-controls a {
+  color: #244e86;
+}
+.shared-controls form {
+  display: grid;
+  gap: 5px;
+  margin-top: 9px;
+}
+.shared-controls input,
+.shared-controls button {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid #bcc2cc;
+  border-radius: 6px;
+  background: white;
+  color: #222631;
+  padding: 7px;
+  font: inherit;
+}
+.shared-controls button {
+  cursor: pointer;
+  font-weight: 650;
+  margin-top: 5px;
+}
+.shared-controls button:hover:not(:disabled) {
+  background: #edf0f3;
+}
+.shared-status {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+.shared-status[data-state="error"] {
+  color: #a22d1e;
+}
+.shared-status[data-state="published"] {
+  color: #16603c;
+}

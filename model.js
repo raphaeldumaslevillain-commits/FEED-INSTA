@@ -92,17 +92,22 @@
     for (const item of value) {
       if (!item || seen.has(item.id)) continue;
       if (originals.has(item.id)) restored.push({ ...originals.get(item.id) });
-      else if (
-        typeof item.id === "string" &&
-        item.id.startsWith("upload-") &&
-        typeof item.src === "string" &&
-        /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(
-          item.src,
-        )
-      ) {
+      else if (typeof item.id === "string" && item.id.startsWith("upload-")) {
+        const local =
+          typeof item.src === "string" &&
+          /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(
+            item.src,
+          );
+        const shared = globalThis.SharedFeed?.trustedImage(
+          item.id,
+          item.path,
+          item.sha,
+        );
+        if (!local && !shared) continue;
         restored.push({
           id: item.id,
-          src: item.src,
+          src: shared || item.src,
+          ...(shared ? { path: item.path, sha: item.sha } : {}),
           alt: String(item.alt || "Nouveau post").slice(0, 200),
           uploaded: true,
           pinned: false,

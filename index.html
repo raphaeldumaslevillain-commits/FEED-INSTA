@@ -4,12 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0b0f11" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; img-src 'self' data: blob: https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
     <title>Anekdote · Feed Instagram</title>
     <link rel="icon" href="assets/profile.jpg" />
-    <link rel="stylesheet" href="styles.css?v=2" />
-    <script src="model.js" defer></script>
-    <script src="storage.js?v=2" defer></script>
-    <script src="app.js?v=2" defer></script>
+    <link rel="stylesheet" href="styles.css?v=3" />
+    <script src="shared-feed.js?v=3" defer></script>
+    <script src="model.js?v=3" defer></script>
+    <script src="storage.js?v=3" defer></script>
+    <script src="app.js?v=3" defer></script>
   </head>
   <body>
     <main class="workspace" aria-label="Simulateur de feed Instagram Anekdote">
@@ -253,6 +258,50 @@
             <span>COMPOSITION DU FEED</span>
             <p>Testez votre prochain post.</p>
           </div>
+          <section
+            class="shared-controls"
+            id="shared-controls"
+            aria-label="Sauvegarde partagée"
+            hidden
+          >
+            <p class="shared-kicker">FEED PARTAGÉ</p>
+            <details id="github-connection">
+              <summary>Connecter GitHub</summary>
+              <p>
+                Pour publier, utilisez un jeton à accès limité au dépôt
+                FEED-INSTA. Il reste en mémoire jusqu’à la fermeture de
+                l’onglet.
+              </p>
+              <a
+                href="https://github.com/settings/personal-access-tokens/new?name=Editeur%20FEED-INSTA&amp;target_name=raphaeldumaslevillain-commits&amp;contents=write"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Créer un jeton sur GitHub ↗</a
+              >
+              <form id="github-form" autocomplete="off">
+                <label for="github-token">Jeton GitHub</label>
+                <input
+                  id="github-token"
+                  type="password"
+                  autocomplete="off"
+                  required
+                />
+                <button type="submit" id="github-connect">Connecter</button>
+              </form>
+            </details>
+            <button type="button" id="github-disconnect" hidden>
+              Déconnecter GitHub
+            </button>
+            <button type="button" id="publish-draft" hidden>
+              Publier le brouillon sur GitHub
+            </button>
+            <p
+              id="shared-status"
+              class="shared-status"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </section>
           <label class="upload-zone" id="upload-zone" for="image-input"
             ><img src="assets/icons/upload.svg" alt="" /><strong
               >Glissez vos images ici</strong

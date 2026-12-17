@@ -5,7 +5,7 @@
   "description": "Feed Instagram Anekdote en HTML/CSS/JS et éditeur local de composition",
   "scripts": {
     "dev": "node scripts/serve.cjs",
-    "test": "node --test tests/model.test.cjs",
-    "check": "node --check app.js && node --check model.js && node --check storage.js && node --check scripts/serve.cjs && node --check tests/browser-tests.js"
+    "test": "node --test tests/*.test.cjs",
+    "check": "node --check app.js && node --check model.js && node --check storage.js && node --check shared-feed.js && node --check scripts/serve.cjs && node --check tests/browser-tests.js"
   }
 }
