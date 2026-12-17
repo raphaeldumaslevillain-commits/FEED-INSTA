@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "revision": "initial",
+  "order": [
+    "expertises",
+    "activations",
+    "mots-fleches",
+    "emoji",
+    "glace",
+    "team"
+  ],
+  "images": {}
+}
