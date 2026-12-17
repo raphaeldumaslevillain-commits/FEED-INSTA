@@ -17,6 +17,7 @@ function mockGithub() {
   let failPatch = false;
   let conflictPatch = false;
   let sequence = 0;
+  let rateLimited = false;
   const ok = (data) => ({ ok: true, json: async () => data });
   const error = (status) => ({ ok: false, status });
   const fetcher = async (value, { method, headers = {}, body } = {}) => {
@@ -33,6 +34,11 @@ function mockGithub() {
     if (method === "GET" && path.includes("/git/commits/"))
       return ok({ tree: { sha: sha(2) } });
     if (path.endsWith("/contents/feed/composition.json")) {
+      if (!headers.Authorization) {
+        assert.equal(url.searchParams.get("ref"), "feed-data");
+        assert.equal(headers.Accept, "application/vnd.github.raw+json");
+        return rateLimited ? error(429) : ok(manifest);
+      }
       assert.equal(url.searchParams.get("ref"), parent);
       return ok({
         encoding: "base64",
@@ -69,6 +75,9 @@ function mockGithub() {
     client: shared.create({ fetcher, random: () => `revision-${++sequence}` }),
     requests,
     trees,
+    limit: () => {
+      rateLimited = true;
+    },
     loseResponse: () => {
       failPatch = true;
     },
@@ -83,8 +92,16 @@ test("public read sends no credential and validates the exact feed order", async
   const manifest = await client.publicManifest();
   assert.deepEqual(shared.postsFor(manifest, model), model.fresh());
   assert.equal(requests[0].headers.Authorization, undefined);
-  assert.equal(requests[0].url.hostname, "raw.githubusercontent.com");
+  assert.equal(requests[0].url.hostname, "api.github.com");
   assert.ok(requests[0].url.searchParams.get("t"));
+});
+test("the public reader falls back to GitHub raw when the API is rate-limited", async () => {
+  const { client, requests, limit } = mockGithub();
+  limit();
+  assert.deepEqual(await client.publicManifest(), shared.initial());
+  assert.equal(requests[1].url.hostname, "raw.githubusercontent.com");
+  assert.ok(requests[1].url.pathname.includes("/refs/heads/feed-data/"));
+  assert.equal(requests[1].headers.Authorization, undefined);
 });
 test("a restricted token is sent only to GitHub API and classic tokens are rejected", async () => {
   const { client, requests } = mockGithub();

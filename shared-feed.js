@@ -126,15 +126,34 @@
       return response.json();
     }
     async function publicManifest() {
-      // Cache-bust the small mutable index; all photos have immutable names.
-      const response = await fetcher(`${raw}${manifestPath}?t=${Date.now()}`, {
+      const nonce = Date.now();
+      const options = {
         cache: "no-store",
         credentials: "omit",
         redirect: "error",
-        signal: AbortSignal.timeout(7000),
-      });
-      if (!response.ok) throw fail(response.status, false);
-      return validate(await response.json());
+      };
+      try {
+        // The raw branch CDN can keep an old manifest after writes, even with a query parameter.
+        const response = await fetcher(
+          `${api}/contents/${manifestPath}?ref=${branch}&t=${nonce}`,
+          {
+            ...options,
+            headers: { Accept: "application/vnd.github.raw+json" },
+            signal: AbortSignal.timeout(4500),
+          },
+        );
+        if (!response.ok) throw fail(response.status, false);
+        return validate(await response.json());
+      } catch (_) {
+        // Retain a public fallback when the unauthenticated API quota is exhausted.
+        const fallback = `https://raw.githubusercontent.com/${repository}/refs/heads/${branch}/${manifestPath}`;
+        const response = await fetcher(`${fallback}?t=${nonce}`, {
+          ...options,
+          signal: AbortSignal.timeout(4000),
+        });
+        if (!response.ok) throw fail(response.status, false);
+        return validate(await response.json());
+      }
     }
     async function connect(token) {
       if (!/^github_pat_[A-Za-z0-9_]+$/.test(token))

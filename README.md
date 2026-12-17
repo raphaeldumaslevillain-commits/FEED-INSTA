@@ -27,7 +27,7 @@ Le lien public affiche la composition publiée sur la branche [`feed-data`](http
 3. Coller le jeton dans le champ du site et cliquer **Connecter**. Le jeton reste en mémoire dans cet onglet et n’est envoyé qu’à l’API officielle de GitHub. À la réouverture, une nouvelle connexion est nécessaire pour écrire.
 4. Ajouter, déplacer ou retirer des photos. Les changements sont publiés automatiquement en étant connecté. Un brouillon antérieur reste local tant que vous n’avez pas cliqué **Publier le brouillon sur GitHub**. La confirmation verte s’affiche une fois le commit enregistré.
 
-Les suppressions retirent les fichiers de la composition actuelle et de la branche active. Git peut conserver des versions précédentes dans son historique : n’utilisez pas ce dépôt public pour des photos confidentielles. Une composition modifiée entre-temps par un autre éditeur n’est pas écrasée automatiquement. Rechargez pour voir la version publique ; le brouillon reste accessible en mode éditeur.
+Les suppressions retirent les fichiers de la composition actuelle et de la branche active. Git peut conserver des versions précédentes dans son historique : n’utilisez pas ce dépôt public pour des photos confidentielles. Une composition modifiée entre-temps par un autre éditeur n’est pas écrasée automatiquement. Rechargez pour voir la version publique. Si GitHub limite temporairement son API publique, une copie de secours peut prendre quelques minutes à s’actualiser ; le brouillon reste accessible en mode éditeur.
 
 ## Mode éditeur
 
