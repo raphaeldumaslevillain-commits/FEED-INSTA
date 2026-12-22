@@ -13,6 +13,7 @@
   const extensions = { jpeg: "jpg", png: "png", webp: "webp", gif: "gif" };
   const originalIds = [
     "expertises",
+    "peugeot",
     "activations",
     "mots-fleches",
     "emoji",
@@ -43,7 +44,7 @@
       !Array.isArray(manifest.order) ||
       manifest.order.length > 100 ||
       manifest.order[0] !== "expertises" ||
-      !originalIds.every((id) => manifest.order.includes(id)) ||
+      !originalIds.every((id) => id === "peugeot" || manifest.order.includes(id)) ||
       new Set(manifest.order).size !== manifest.order.length ||
       !manifest.images ||
       typeof manifest.images !== "object" ||

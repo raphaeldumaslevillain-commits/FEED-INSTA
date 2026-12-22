@@ -1081,7 +1081,7 @@ body.reference-view {
 .publication-author img:last-child, .publication-actions svg:last-child {
   margin-left: auto;
 }
-#slide-track > img {
+#slide-track > :is(img, video) {
   flex: 0 0 100%;
   min-width: 0;
   scroll-snap-align: start;
@@ -1144,7 +1144,7 @@ body.reference-view {
 }
 #slide-track::-webkit-scrollbar { display: none; }
 #slide-track:has(img + img) { aspect-ratio: 4/5; cursor: grab; }
-#slide-track:has(img + img) img { height: 100%; }
+#slide-track:has(img + img) :is(img, video) { height: 100%; }
 #slide-track.sliding { scroll-snap-type: none; cursor: grabbing; }
 #slide-counter, #publication #slide-prev, #publication #slide-next {
   position: absolute;

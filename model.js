@@ -15,6 +15,19 @@
         carousel: false,
       },
       {
+        id: "peugeot",
+        src: "assets/posts/peugeot/01.png",
+        alt: "Why it worked — Peugeot au Mondial de l’Auto 2026",
+        carousel: true,
+        frames: Object.freeze([
+          { src: "assets/posts/peugeot/02.png", alt: "Faire vivre Peugeot au-delà du stand" },
+          { src: "assets/posts/peugeot/03.png", alt: "Cinq sensibilités, un même fil rouge" },
+          { src: "assets/posts/peugeot/04.png", alt: "Le bon profil, le bon récit" },
+          { src: "assets/posts/peugeot/05.png", alt: "Une marque, plusieurs récits" },
+          { src: "assets/posts/peugeot/06.mp4", alt: "We are impact makers", video: true },
+        ].map(Object.freeze)),
+      },
+      {
         id: "activations",
         src: "assets/posts/02-activations.jpg",
         alt: "Récap des plus belles activations de ce début d’année",
@@ -126,7 +139,10 @@
     }
     // A stale or corrupted saved composition cannot drop source posts.
     for (const original of initialPosts.slice(1))
-      if (!seen.has(original.id)) restored.push({ ...original });
+      if (!seen.has(original.id)) {
+        if (original.id === "peugeot") restored.splice(1, 0, { ...original });
+        else restored.push({ ...original });
+      }
     const captions = new Map();
     for (const item of value)
       if (typeof item?.caption === "string" && item.caption)

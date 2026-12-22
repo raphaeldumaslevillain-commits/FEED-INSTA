@@ -236,7 +236,7 @@ test("carousel slides stay grouped through local and shared saves", async () => 
   const local = model.restore(draft);
   assert.equal(local[1].slides.length, 2);
   const first = await client.publish(TOKEN, local, shared.initial().revision);
-  assert.equal(first.order.length, 7);
+  assert.equal(first.order.length, 8);
   const saved = shared.postsFor(first, model);
   assert.equal(saved[1].slides[1].id, "upload-b");
   saved[1].slides = saved[1].slides.slice(1);
@@ -244,4 +244,16 @@ test("carousel slides stay grouped through local and shared saves", async () => 
   assert.equal(second.images["upload-a"], undefined);
   assert.equal(trees.at(-1).filter((entry) => entry.sha === null).length, 1);
   assert.throws(() => shared.validate({ ...second, slides: { expertises: ["upload-photo"] } }));
+});
+
+test("Peugeot survives legacy manifests, reset and deletion attempts", () => {
+  const legacy = shared.initial();
+  legacy.order = legacy.order.filter(id => id !== "peugeot");
+  const posts = shared.postsFor(legacy, model);
+  assert.deepEqual(posts, model.fresh());
+  assert.equal(posts[1].id, "peugeot");
+  assert.equal(posts[1].frames.length, 5);
+  assert.equal(posts[1].frames[4].video, true);
+  assert.equal(model.remove(posts, "peugeot"), posts);
+  assert.deepEqual(model.restore(posts), posts);
 });

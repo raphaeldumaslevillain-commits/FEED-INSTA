@@ -146,9 +146,9 @@ document.querySelector("#run").addEventListener("click", async () => {
   }
   const tests = [
     [
-      "Six vrais posts, stories non cliquables, mode aperçu verrouillé",
+      "Sept vrais posts, stories non cliquables, mode aperçu verrouillé",
       async () => {
-        assert(cards().length === 6, "Nombre de posts incorrect.");
+        assert(cards().length === 7, "Nombre de posts incorrect.");
         assert(
           doc().querySelectorAll(".stories .story").length === 8,
           "Stories manquantes.",
@@ -165,6 +165,12 @@ document.querySelector("#run").addEventListener("click", async () => {
           cards().every((card) => card.tabIndex === 0),
           "Publication inaccessible au clavier.",
         );
+        assert(ids()[1] === "peugeot", "Peugeot absent.");
+        cards()[1].dispatchEvent(new (win().MouseEvent)("dblclick", { bubbles: true }));
+        const media = doc().querySelector("#slide-track");
+        assert(media.children.length === 6, "Carrousel Peugeot incomplet.");
+        await waitUntil(() => media.querySelector("video")?.readyState >= 1);
+        doc().querySelector("#close-post").click();
         const open = () => cards()[0].dispatchEvent(
           new (win().MouseEvent)("dblclick", { bubbles: true }),
         );
@@ -249,7 +255,7 @@ document.querySelector("#run").addEventListener("click", async () => {
           ),
           cards()[0],
         );
-        await waitUntil(() => cards().length === 8);
+        await waitUntil(() => cards().length === 9);
         assert(
           cards()[1].querySelector("img").alt === "premier.jpg",
           "Ordre du premier import incorrect.",
@@ -274,7 +280,7 @@ document.querySelector("#run").addEventListener("click", async () => {
         cards()[5].click();
         doc().querySelector("#remove-post").click();
         assert(
-          cards().length === 7 && !ids().includes(newId),
+          cards().length === 8 && !ids().includes(newId),
           "Suppression du faux post incorrecte.",
         );
         checkPin();
@@ -363,7 +369,7 @@ document.querySelector("#run").addEventListener("click", async () => {
         toggle();
         const before = ids().join();
         doc().querySelector("#reset").click();
-        assert(cards().length === 6, "Réinitialisation incorrecte.");
+        assert(cards().length === 7, "Réinitialisation incorrecte.");
         doc().querySelector("#undo").click();
         assert(
           ids().join() === before,
@@ -404,7 +410,7 @@ document.querySelector("#run").addEventListener("click", async () => {
           id: card.dataset.id,
           src: card.querySelector("img").getAttribute("src"),
         }));
-        assert(before.length > 6, "Aucune photo importée à contrôler.");
+        assert(before.length > 7, "Aucune photo importée à contrôler.");
         await reopen();
         const after = cards().map((card) => ({
           id: card.dataset.id,
@@ -557,7 +563,7 @@ document.querySelector("#run").addEventListener("click", async () => {
         doc().querySelector("#reset").click();
         await reopen();
         assert(
-          cards().length === 6 &&
+          cards().length === 7 &&
             doc().querySelector("#publication-count").textContent === "541",
           "Les anciennes photos sont revenues après réinitialisation.",
         );
@@ -582,7 +588,7 @@ document.querySelector("#run").addEventListener("click", async () => {
             sandbox: true,
           }).load();
           assert(
-            restored.posts.length === 6,
+            restored.posts.length === 7,
             "Le repli ne conserve pas la composition.",
           );
         } finally {
@@ -608,13 +614,13 @@ document.querySelector("#run").addEventListener("click", async () => {
         input.dispatchEvent(new (win().Event)("change"));
         const track = () => doc().querySelector("#slide-track");
         await waitUntil(() => track().childElementCount === 2);
-        assert(cards().length === 7, "Carrousel séparé en posts.");
+        assert(cards().length === 8, "Carrousel séparé en posts.");
         toggle();
         doc().querySelector("#slide-next").click();
         await waitUntil(() => track().scrollLeft > track().clientWidth * 0.9);
         await saved();
         await reload();
-        assert(cards().length === 7, "Post absent de la grille classique.");
+        assert(cards().length === 8, "Post absent de la grille classique.");
         cards()[1].dispatchEvent(new (win().MouseEvent)("dblclick", { bubbles: true }));
         assert(track().childElementCount === 2, "Slide perdue.");
         toggle();

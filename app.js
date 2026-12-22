@@ -298,6 +298,14 @@
   const addSlides = document.querySelector("#add-slides");
   const slideFiles = document.querySelector("#slide-files");
   let slideIndex = 0;
+  let fixedSlides = 0;
+  function syncVideo() {
+    for (const video of track.querySelectorAll("video")) {
+      if (!detail.hidden && !photo.hidden && track.children[slideIndex] === video)
+        video.play().catch(() => { video.controls = true; });
+      else video.pause();
+    }
+  }
   let slideTarget = null;
   let dragStart = null;
 
@@ -308,7 +316,8 @@
     next.hidden = slideIndex >= count - 1;
     counter.hidden = dots.hidden = count < 2;
     counter.textContent = (slideIndex + 1) + "/" + count;
-    removeSlide.hidden = !slideIndex;
+    syncVideo();
+    removeSlide.hidden = slideIndex <= fixedSlides;
     addSlides.disabled = count >= 20;
     Array.from(dots.children).forEach((dot, i) => dot.classList.toggle("current", i === slideIndex));
   }
@@ -320,8 +329,17 @@
     });
   }
   function renderSlides(post) {
-    const images = [post, ...(post.slides || [])];
+    fixedSlides = post.frames?.length || 0;
+    const images = [post, ...(post.frames || []), ...(post.slides || [])];
     track.replaceChildren(...images.map((slide, i) => {
+      if (slide.video) {
+        const video = document.createElement("video");
+        video.muted = video.loop = video.playsInline = true;
+        video.preload = "metadata";
+        video.setAttribute("aria-label", slide.alt);
+        video.src = slide.src;
+        return video;
+      }
       const img = document.createElement("img");
       img.alt = slide.alt;
       img.src = slide.src;
@@ -370,8 +388,8 @@
     slideFiles.value = "";
   };
   removeSlide.onclick = () => {
-    if (!slideIndex || !editing) return;
-    const index = slideIndex - 1;
+    if (slideIndex <= fixedSlides || !editing) return;
+    const index = slideIndex - fixedSlides - 1;
     commit(posts.map((p) => p.id !== openId ? p : {
       ...p, slides: p.slides.filter((_, i) => i !== index),
     }), "Slide retirée.");
@@ -416,6 +434,8 @@
     const id = openId;
     openId = null;
     detail.hidden = form.hidden = true;
+    syncVideo();
+    track.replaceChildren();
     photo.hidden = profile.hidden = false;
     profile.scrollTop = scrollPosition;
     grid.querySelector('[data-id="' + CSS.escape(id) + '"]')?.focus({ preventScroll: true });
@@ -433,6 +453,7 @@
   editCaption.addEventListener("click", () => {
     photo.hidden = postTools.hidden = editCaption.hidden = true;
     form.hidden = false;
+    syncVideo();
     field.focus();
   });
   field.addEventListener("input", () => preview(field.value));
@@ -524,7 +545,7 @@
       `${displayedPosts.length} publications du feed`,
     );
     document.querySelector("#publication-count").textContent =
-      541 + displayedPosts.filter((p) => p.uploaded).length;
+      542 + displayedPosts.filter((p) => p.uploaded).length;
     updateControls();
     if (activeId && editing)
       grid
@@ -807,11 +828,12 @@
           const parent = posts.find((p) => p.id === targetId);
           if (!parent) return;
           const slides = parent.slides || [];
-          if (slides.length + additions.length > 19) {
+          const offset = parent.frames?.length || 0;
+          if (offset + slides.length + additions.length > 19) {
             announce("Carrousel limité à 20 images, couverture comprise.", true);
             return;
           }
-          if (targetId === openId) slideIndex = slides.length + 1;
+          if (targetId === openId) slideIndex = offset + slides.length + 1;
           commit(posts.map((p) => p !== parent ? p : {
             ...p, slides: [...slides, ...additions],
           }), "Slides ajoutées.");

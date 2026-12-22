@@ -11,9 +11,9 @@ test("an exchange preserves the exact slot of all unrelated posts", () => {
   const after = model.swap(before, "activations", "team");
   assert.deepEqual(
     after.map((p) => p.id),
-    ["expertises", "team", "mots-fleches", "emoji", "glace", "activations"],
+    ["expertises", "peugeot", "team", "mots-fleches", "emoji", "glace", "activations"],
   );
-  assert.equal(before[1].id, "activations");
+  assert.equal(before[2].id, "activations");
   assert.equal(after[0], before[0]);
 });
 test("the pinned post cannot be a source or a target", () => {
@@ -33,7 +33,7 @@ test("multiple uploads insert after the pin and preserve supplied order", () => 
   );
   assert.equal(after[0], before[0]);
   assert.equal(after[1].uploaded, true);
-  assert.equal(before.length, 6);
+  assert.equal(before.length, 7);
 });
 test("untrusted additions cannot replace the pinned post or duplicate an id", () => {
   const before = model.fresh();
@@ -44,7 +44,7 @@ test("untrusted additions cannot replace the pinned post or duplicate an id", ()
     null,
     { id: "external", src: "https://example.com/file.png" },
   ]);
-  assert.equal(after.length, 7);
+  assert.equal(after.length, 8);
   assert.equal(after[0].id, "expertises");
   assert.equal(after[1].pinned, false);
 });
@@ -53,7 +53,7 @@ test("only uploaded posts can be deleted", () => {
   assert.equal(model.remove(posts, "expertises"), posts);
   assert.equal(model.remove(posts, "team"), posts);
   assert.equal(model.remove(posts, "missing"), posts);
-  assert.equal(model.remove(posts, "upload-a").length, 6);
+  assert.equal(model.remove(posts, "upload-a").length, 7);
 });
 test("restore enforces the original pin, sources and metadata", () => {
   const saved = [
@@ -65,16 +65,16 @@ test("restore enforces the original pin, sources and metadata", () => {
   const restored = model.restore(saved);
   assert.equal(restored[0].id, "expertises");
   assert.equal(restored[0].src, model.initialPosts[0].src);
-  assert.equal(restored[1].id, "team");
-  assert.equal(restored[1].pinned, undefined);
+  assert.equal(restored[2].id, "team");
+  assert.equal(restored[2].pinned, undefined);
   assert.equal(restored.filter((p) => p.id === "upload-a").length, 1);
-  assert.equal(restored.length, 7);
+  assert.equal(restored.length, 8);
   assert.equal(restored.filter((p) => p.pinned).length, 1);
 });
 test("restore rejects unsafe image sources and recovers from invalid state", () => {
-  assert.equal(model.restore(null).length, 6);
-  assert.equal(model.restore("invalid").length, 6);
-  assert.equal(model.restore(Array(101).fill(upload("x"))).length, 6);
+  assert.equal(model.restore(null).length, 7);
+  assert.equal(model.restore("invalid").length, 7);
+  assert.equal(model.restore(Array(101).fill(upload("x"))).length, 7);
   const unsafe = [
     { id: "upload-svg", src: "data:image/svg+xml;base64,YWJj" },
     { id: "upload-script", src: "javascript:alert(1)" },
