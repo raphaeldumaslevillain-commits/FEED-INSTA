@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "revision": "peugeot-noel-yvesrocher-20261222",
+  "revision": "yvesrocher-recapnoel-peugeot-20261222",
   "order": [
     "expertises",
-    "peugeot",
-    "upload-noel2026-0",
     "upload-yvesrocher2026-1",
+    "upload-noel2026-0",
+    "peugeot",
     "activations",
     "mots-fleches",
     "emoji",
