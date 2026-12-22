@@ -6,15 +6,13 @@
     <meta name="theme-color" content="#0b0f11" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; img-src 'self' data: blob: https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <title>Anekdote · Feed Instagram</title>
     <link rel="icon" href="assets/profile.jpg" />
-    <link rel="stylesheet" href="styles.css?v=7" />
-    <script src="shared-feed.js?v=7" defer></script>
-    <script src="model.js?v=8" defer></script>
-    <script src="storage.js?v=3" defer></script>
-    <script src="app.js?v=7" defer></script>
+    <link rel="stylesheet" href="styles.css?v=9" />
+    <script src="release.js?v=1" defer></script>
+    <script src="app.js?v=9" defer></script>
   </head>
   <body>
     <main class="workspace" aria-label="Simulateur de feed Instagram Anekdote">
@@ -60,7 +58,7 @@
                     <p class="profile-name">Anekdote</p>
                     <div class="stats">
                       <span
-                        ><strong id="publication-count">542</strong>
+                        ><strong id="publication-count">544</strong>
                         publications</span
                       ><span><strong>1 686</strong> followers</span
                       ><span><strong>625</strong> suivi(e)s</span>
@@ -224,7 +222,7 @@
               <div
                 class="post-grid"
                 id="post-grid"
-                aria-label="Sept publications du feed"
+                aria-label="Neuf publications du feed"
               ></div>
             </section>
           </div>
@@ -247,15 +245,6 @@
               <button id="slide-next" type="button" aria-label="Image suivante" hidden>›</button>
               <div id="slide-dots" aria-hidden="true" hidden></div>
             </div>
-            <form id="caption-form" hidden>
-              <label for="caption-input">Légende</label>
-              <textarea id="caption-input" rows="6" maxlength="2200"
-                placeholder="Écrire une légende…"></textarea>
-              <div>
-                <button type="button" id="cancel-caption">Annuler</button>
-                <button type="submit">Enregistrer</button>
-              </div>
-            </form>
             <div class="publication-actions" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M12 21C9 18 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-7 10-10 13Z"/></svg>
               <svg viewBox="0 0 24 24"><path d="M21 21l-5-1.6A9.5 9.5 0 1 1 20 15Z"/></svg>
@@ -264,11 +253,6 @@
               <svg viewBox="0 0 24 24"><path d="M4 3h16v19l-8-6-8 6Z"/></svg>
             </div>
             <p id="caption-preview"><strong>anekdotefr</strong> <span></span></p>
-            <div id="post-tools" hidden>
-              <button type="button" id="edit-caption"></button>
-              <button type="button" id="add-slides">Ajouter des slides</button>
-              <button type="button" id="remove-slide" hidden>Retirer cette slide</button>
-            </div>
           </article>
           <div class="bottom-nav" aria-hidden="true">
             <img class="icon" src="assets/icons/home.svg" alt="" /><img
@@ -284,144 +268,7 @@
           <div class="home-indicator" aria-hidden="true"></div>
         </div>
       </div>
-      <aside class="editor" aria-label="Éditeur de composition">
-        <button
-          class="mode-button"
-          id="editor-toggle"
-          type="button"
-          aria-pressed="false"
-          aria-controls="editor-controls"
-        >
-          <img src="assets/icons/pencil.svg" alt="" /><span>mode éditeur</span
-          ><span class="mode-dot" aria-hidden="true"></span>
-        </button>
-        <div id="editor-controls" class="editor-controls" hidden>
-          <div class="editor-heading">
-            <span>COMPOSITION DU FEED</span>
-            <p>Double-cliquez sur un post pour modifier sa légende.</p>
-          </div>
-          <section
-            class="shared-controls"
-            id="shared-controls"
-            aria-label="Sauvegarde partagée"
-            hidden
-          >
-            <p class="shared-kicker">FEED PARTAGÉ</p>
-            <details id="github-connection">
-              <summary>Connecter GitHub</summary>
-              <p>
-                Pour publier, utilisez un jeton à accès limité au dépôt
-                FEED-INSTA. Il reste en mémoire jusqu’à la fermeture de
-                l’onglet.
-              </p>
-              <a
-                href="https://github.com/settings/personal-access-tokens/new?name=Editeur%20FEED-INSTA&amp;target_name=raphaeldumaslevillain-commits&amp;contents=write"
-                target="_blank"
-                rel="noopener noreferrer"
-                >Créer un jeton sur GitHub ↗</a
-              >
-              <form id="github-form" autocomplete="off">
-                <label for="github-token">Jeton GitHub</label>
-                <input
-                  id="github-token"
-                  type="password"
-                  autocomplete="off"
-                  required
-                />
-                <button type="submit" id="github-connect">Connecter</button>
-              </form>
-            </details>
-            <button type="button" id="github-disconnect" hidden>
-              Déconnecter GitHub
-            </button>
-            <button type="button" id="publish-draft" hidden>
-              Publier le brouillon sur GitHub
-            </button>
-            <p
-              id="shared-status"
-              class="shared-status"
-              role="status"
-              aria-live="polite"
-            ></p>
-          </section>
-          <label class="upload-zone" id="upload-zone" for="image-input"
-            ><img src="assets/icons/upload.svg" alt="" /><strong
-              >Glissez vos images ici</strong
-            ><span>ou choisissez un fichier</span
-            ><small>JPG, PNG, WebP, GIF · 15 Mo max.</small></label
-          >
-          <input
-            class="sr-only"
-            id="image-input"
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
-            multiple
-          />
-          <button type="button" id="new-carousel">＋ Créer un carrousel</button>
-          <input type="file" id="slide-files" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden />
-          <p class="editor-help">
-            Glissez un post sur un autre pour échanger leurs places. Sur mobile,
-            utilisez la poignée.
-          </p>
-          <div class="pin-note">
-            <img src="assets/icons/lock.svg" alt="" /><span
-              >Le premier post reste épinglé.</span
-            >
-          </div>
-          <p class="selection-label" id="selection-label">
-            Sélectionnez un post pour le déplacer.
-          </p>
-          <div class="move-controls">
-            <button
-              type="button"
-              id="move-back"
-              aria-label="Déplacer le post vers la position précédente"
-              disabled
-            >
-              <img src="assets/icons/arrow-left.svg" alt="" /></button
-            ><button
-              type="button"
-              id="move-next"
-              aria-label="Déplacer le post vers la position suivante"
-              disabled
-            >
-              <img src="assets/icons/arrow-right.svg" alt="" /></button
-            ><button
-              type="button"
-              id="remove-post"
-              aria-label="Supprimer le faux post sélectionné"
-              disabled
-            >
-              <img src="assets/icons/trash.svg" alt="" />
-            </button>
-          </div>
-          <div class="editor-footer">
-            <button id="undo" type="button" disabled>Annuler</button
-            ><button id="reset" type="button">Réinitialiser</button>
-          </div>
-          <p
-            class="save-note"
-            id="save-status"
-            role="status"
-            aria-live="polite"
-          >
-            Chargement de votre composition…
-          </p>
-        </div>
-        <button id="retry-save" class="retry-save" type="button" hidden>
-          Réessayer la sauvegarde
-        </button>
-        <p
-          class="editor-status"
-          id="editor-status"
-          role="status"
-          aria-live="polite"
-        ></p>
-      </aside>
     </main>
-    <noscript
-      >Activez JavaScript pour afficher les publications et utiliser le mode
-      éditeur.</noscript
-    >
+    <noscript>Activez JavaScript pour afficher les publications.</noscript>
   </body>
 </html>
