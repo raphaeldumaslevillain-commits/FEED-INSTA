@@ -1,13 +1,85 @@
 {
   "version": 1,
-  "revision": "verification-retrait-final-20261217",
+  "revision": "noel-yvesrocher-20261222",
   "order": [
     "expertises",
+    "upload-yvesrocher2026-1",
+    "upload-noel2026-0",
+    "peugeot",
     "activations",
     "mots-fleches",
     "emoji",
     "glace",
     "team"
   ],
-  "images": {}
+  "images": {
+    "upload-noel2026-0": {
+      "path": "feed/images/upload-noel2026-0.jpg",
+      "sha": "e6e05a611fca5d196086b66c14cb83102141a343",
+      "alt": "Récap Noël — L’équipe Anekdote"
+    },
+    "upload-noel2026-1": {
+      "path": "feed/images/upload-noel2026-1.jpg",
+      "sha": "0952e937626647ad8dd10d6866106ae7e25fdbe4",
+      "alt": "Déjeuner d’équipe"
+    },
+    "upload-noel2026-2": {
+      "path": "feed/images/upload-noel2026-2.jpg",
+      "sha": "639d954f2cf7dd1d6312110b6ae71067be735812",
+      "alt": "Danse indienne"
+    },
+    "upload-noel2026-3": {
+      "path": "feed/images/upload-noel2026-3.png",
+      "sha": "b08f0ddf6c62b3627552b044a7029e623e8fdf2d",
+      "alt": "Karaoké"
+    },
+    "upload-yvesrocher2026-1": {
+      "path": "feed/images/upload-yvesrocher2026-1.jpg",
+      "sha": "6659f88cef5567d835ce8376fa578dc5ba4bd87b",
+      "alt": "Yves Rocher — L’Atelier des Vœux Enchantés"
+    },
+    "upload-yvesrocher2026-2": {
+      "path": "feed/images/upload-yvesrocher2026-2.jpg",
+      "sha": "b1cf73e056bda05329f8543f76a14ba1adb5803a",
+      "alt": "Faire vivre Noël au-delà de l’instant"
+    },
+    "upload-yvesrocher2026-3": {
+      "path": "feed/images/upload-yvesrocher2026-3.jpg",
+      "sha": "0fcba59d6dca75d312850093e9bb59be6c6b4cd1",
+      "alt": "Un vœu pour soi, un moment partagé"
+    },
+    "upload-yvesrocher2026-4": {
+      "path": "feed/images/upload-yvesrocher2026-4.jpg",
+      "sha": "de0dfb60c0c5379682e2fd90bbc99d36d7cf843b",
+      "alt": "Des créateurs au cœur du récit"
+    },
+    "upload-yvesrocher2026-5": {
+      "path": "feed/images/upload-yvesrocher2026-5.jpg",
+      "sha": "5970bf4a9721c6b272f692be6e4aedd8f28eba28",
+      "alt": "Une communauté dans l’histoire"
+    },
+    "upload-yvesrocher2026-6": {
+      "path": "feed/images/upload-yvesrocher2026-6.png",
+      "sha": "8412c1c575dcd766050d2853710fded15b7cefee",
+      "alt": "We are impact makers"
+    }
+  },
+  "slides": {
+    "upload-noel2026-0": [
+      "upload-noel2026-1",
+      "upload-noel2026-2",
+      "upload-noel2026-3"
+    ],
+    "upload-yvesrocher2026-1": [
+      "upload-yvesrocher2026-2",
+      "upload-yvesrocher2026-3",
+      "upload-yvesrocher2026-4",
+      "upload-yvesrocher2026-5",
+      "upload-yvesrocher2026-6"
+    ]
+  },
+  "captions": {
+    "upload-noel2026-0": "Notre plus belle collab de l’année ? L’équipe. 🧡\n\nAu programme de cette fin d’année :\n/01 Un déjeuner fabuleux\n/02 Des pas de danse indienne (presque) synchronisés\n/03 Un micro que personne ne voulait rendre\n\nOn vous souhaite un Noël aussi joyeux, et aussi bien entouré que le notre🎄\n\nTaguez la personne qui ne lâche jamais le micro 🎤\n\n#Anekdote #RécapNoël #VieDAgence #TeamBuilding #Noël2026",
+    "upload-yvesrocher2026-1": "Et si le plus beau vœu de Noël était celui que l’on se fait à soi-même ? ✨\n\nPour L’Atelier des Vœux Enchantés d’Yves Rocher, nous avons imaginé avec Chloé Morand une vidéo et un jeu-concours autour du temps pour soi.\n\nÀ la clé : deux abonnées invitées à partager la journée avec elle, entre ateliers et parenthèse de Noël.\n\nWhy it worked ? Parce que la communauté est entrée dans l’histoire.\n\nEt vous, quel vœu vous faites-vous pour 2027 ? 🧡\n\n#WhyItWorked #Anekdote #YvesRocher #MarketingInfluence #Noël2026"
+  }
 }
