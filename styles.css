@@ -1081,7 +1081,11 @@ body.reference-view {
 .publication-author img:last-child, .publication-actions svg:last-child {
   margin-left: auto;
 }
-#publication-photo {
+#slide-track > img {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
   display: block;
   width: 100%;
   max-height: 125cqw;
@@ -1128,3 +1132,71 @@ body.reference-view {
   resize: vertical;
 }
 #caption-form div { justify-content: space-between; padding: 0; }
+
+#post-media { position: relative; }
+#slide-track {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  background: black;
+}
+#slide-track::-webkit-scrollbar { display: none; }
+#slide-track:has(img + img) { aspect-ratio: 4/5; cursor: grab; }
+#slide-track:has(img + img) img { height: 100%; }
+#slide-track.sliding { scroll-snap-type: none; cursor: grabbing; }
+#slide-counter, #publication #slide-prev, #publication #slide-next {
+  position: absolute;
+  color: white;
+  background: #0009;
+  border-radius: 99px;
+  line-height: 1;
+}
+#slide-counter {
+  right: 3cqw;
+  top: 3cqw;
+  padding: 1.5cqw 2.5cqw;
+  font-size: 3.2cqw;
+  pointer-events: none;
+}
+#publication #slide-prev, #publication #slide-next {
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-content: center;
+  width: 8cqw;
+  height: 8cqw;
+  padding: 0 0 1cqw;
+  font-size: 7cqw;
+}
+#slide-prev { left: 2cqw; }
+#slide-next { right: 2cqw; }
+#slide-dots {
+  display: flex;
+  justify-content: center;
+  gap: 1cqw;
+  padding-top: 2cqw;
+}
+#slide-dots i {
+  width: 1.45cqw;
+  height: 1.45cqw;
+  border-radius: 50%;
+  background: #62656a;
+}
+#slide-dots .current { background: #3797f0; }
+#post-tools { display: flex; flex-wrap: wrap; font-size: 3.35cqw; }
+#publication #add-slides { color: #71acff; font-weight: 600; }
+#publication #remove-slide { color: #ff8686; }
+#new-carousel {
+  width: 100%;
+  margin-top: 9px;
+  border: none;
+  border-radius: 9px;
+  padding: 12px 4px;
+  background: #23262c;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+}
+#new-carousel:hover { background: #373b43; }

@@ -58,6 +58,18 @@
         !manifest.order.includes(id) || typeof value !== "string" || value.length > 2200)
     )) throw new Error("Les légendes partagées sont invalides.");
     const added = new Set(manifest.order.filter((id) => !originals.has(id)));
+    const groups = manifest.slides === undefined ? {} : manifest.slides;
+    if (!groups || typeof groups !== "object" || Array.isArray(groups))
+      throw new Error("Carrousels invalides.");
+    for (const [parent, ids] of Object.entries(groups)) {
+      if (!manifest.order.includes(parent) || !Array.isArray(ids) || ids.length > 19)
+        throw new Error("Carrousel invalide.");
+      for (const id of ids) {
+        if (typeof id !== "string" || !uploadId.test(id) || added.has(id))
+          throw new Error("Image de carrousel invalide.");
+        added.add(id);
+      }
+    }
     if (Object.keys(manifest.images).length !== added.size)
       throw new Error("La liste des photos partagées est incomplète.");
     for (const id of added) {
@@ -84,7 +96,10 @@
     return model.restore(
       validate(manifest).order.map((id) => {
         const image = manifest.images[id];
-        return { ...image, id, caption: manifest.captions?.[id] };
+        return {
+          ...image, id, caption: manifest.captions?.[id],
+          slides: manifest.slides?.[id]?.map((key) => ({ ...manifest.images[key], id: key })),
+        };
       }),
     );
   }
@@ -199,12 +214,14 @@
       const next = {
         version: 1,
         revision: random(),
+        slides: Object.fromEntries(posts.filter((p) => p.slides?.length)
+          .map((p) => [p.id, p.slides.map((slide) => slide.id)])),
         captions: Object.fromEntries(posts.filter((p) => p.caption).map((p) => [p.id, p.caption])),
         order: posts.map((post) => post.id),
         images: {},
       };
       const entries = [];
-      for (const post of posts) {
+      for (const post of posts.flatMap((p) => [p, ...(p.slides || [])])) {
         if (originals.has(post.id)) continue;
         if (!uploadId.test(post.id))
           throw new Error("Identifiant de photo invalide.");
@@ -259,6 +276,7 @@
       }
       if (
         !entries.length &&
+        next.order.every((id) => JSON.stringify(next.slides[id]) === JSON.stringify(current.manifest.slides?.[id])) &&
         next.order.every((id) => next.captions[id] === current.manifest.captions?.[id]) &&
         JSON.stringify(next.order) === JSON.stringify(current.manifest.order)
       )

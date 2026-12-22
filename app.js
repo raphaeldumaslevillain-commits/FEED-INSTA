@@ -287,7 +287,95 @@
   }
   const profile = document.querySelector(".phone-scroll");
   const detail = document.querySelector("#publication");
-  const photo = document.querySelector("#publication-photo");
+  const photo = document.querySelector("#post-media");
+  const track = document.querySelector("#slide-track");
+  const dots = document.querySelector("#slide-dots");
+  const counter = document.querySelector("#slide-counter");
+  const prev = document.querySelector("#slide-prev");
+  const next = document.querySelector("#slide-next");
+  const postTools = document.querySelector("#post-tools");
+  const removeSlide = document.querySelector("#remove-slide");
+  const addSlides = document.querySelector("#add-slides");
+  const slideFiles = document.querySelector("#slide-files");
+  let slideIndex = 0;
+  let slideTarget = null;
+  let dragStart = null;
+
+  function indicateSlide(index) {
+    const count = track.childElementCount;
+    slideIndex = Math.max(0, Math.min(index, count - 1));
+    prev.hidden = !slideIndex;
+    next.hidden = slideIndex >= count - 1;
+    counter.hidden = dots.hidden = count < 2;
+    counter.textContent = (slideIndex + 1) + "/" + count;
+    removeSlide.hidden = !slideIndex;
+    addSlides.disabled = count >= 20;
+    Array.from(dots.children).forEach((dot, i) => dot.classList.toggle("current", i === slideIndex));
+  }
+  function goToSlide(index, smooth = true) {
+    indicateSlide(index);
+    track.scrollTo({
+      left: slideIndex * track.clientWidth,
+      behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant",
+    });
+  }
+  function renderSlides(post) {
+    const images = [post, ...(post.slides || [])];
+    track.replaceChildren(...images.map((slide, i) => {
+      const img = document.createElement("img");
+      img.alt = slide.alt;
+      img.src = slide.src;
+      img.draggable = false;
+      if (!i) img.id = "publication-photo";
+      return img;
+    }));
+    dots.replaceChildren(...images.map(() => document.createElement("i")));
+    goToSlide(slideIndex, false);
+  }
+  track.addEventListener("scroll", () => {
+    if (track.clientWidth && !dragStart)
+      indicateSlide(Math.round(track.scrollLeft / track.clientWidth));
+  });
+  prev.onclick = () => goToSlide(slideIndex - 1);
+  next.onclick = () => goToSlide(slideIndex + 1);
+  track.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "mouse" || event.button || track.childElementCount < 2) return;
+    dragStart = { x: event.clientX, index: slideIndex };
+    track.setPointerCapture(event.pointerId);
+    track.classList.add("sliding");
+  });
+  track.addEventListener("pointermove", (event) => {
+    if (dragStart) track.scrollLeft = dragStart.index * track.clientWidth + dragStart.x - event.clientX;
+  });
+  function endSlideDrag(event) {
+    if (!dragStart) return;
+    const dx = dragStart.x - event.clientX;
+    const index = dragStart.index;
+    dragStart = null;
+    track.classList.remove("sliding");
+    goToSlide(index + (Math.abs(dx) > 30 && event.type === "pointerup" ? Math.sign(dx) : 0));
+  }
+  track.addEventListener("pointerup", endSlideDrag);
+  track.addEventListener("pointercancel", endSlideDrag);
+  document.querySelector("#new-carousel").onclick = () => {
+    slideTarget = null;
+    slideFiles.click();
+  };
+  addSlides.onclick = () => {
+    slideTarget = openId;
+    slideFiles.click();
+  };
+  slideFiles.onchange = () => {
+    enqueueImport(slideFiles.files, slideTarget === null ? "carousel" : "append", slideTarget);
+    slideFiles.value = "";
+  };
+  removeSlide.onclick = () => {
+    if (!slideIndex || !editing) return;
+    const index = slideIndex - 1;
+    commit(posts.map((p) => p.id !== openId ? p : {
+      ...p, slides: p.slides.filter((_, i) => i !== index),
+    }), "Slide retirée.");
+  };
   const closePost = document.querySelector("#close-post");
   const caption = document.querySelector("#caption-preview");
   const editCaption = document.querySelector("#edit-caption");
@@ -302,10 +390,10 @@
     caption.querySelector("span").textContent = value.trim();
   }
   function showPost() {
-    const post = (shared && !editing ? publishedPosts : posts).find((p) => p.id === openId);
+    const post = posts.find((p) => p.id === openId);
     if (!post) return closeDetail();
-    photo.src = post.src;
-    photo.alt = post.alt;
+    renderSlides(post);
+    postTools.hidden = !editing || !form.hidden;
     editCaption.hidden = !editing || !form.hidden;
     editCaption.textContent = post.caption ? "Modifier la légende" : "Ajouter une légende";
     if (form.hidden) {
@@ -315,6 +403,7 @@
   }
   function openPost(card) {
     if (!card || !detail.hidden) return;
+    slideIndex = 0;
     openId = card.dataset.id;
     scrollPosition = profile.scrollTop;
     profile.hidden = true;
@@ -342,7 +431,7 @@
     closeDetail();
   });
   editCaption.addEventListener("click", () => {
-    photo.hidden = editCaption.hidden = true;
+    photo.hidden = postTools.hidden = editCaption.hidden = true;
     form.hidden = false;
     field.focus();
   });
@@ -357,6 +446,10 @@
     finishEditing();
   });
   detail.addEventListener("keydown", (event) => {
+    if (form.hidden && ["ArrowLeft", "ArrowRight"].includes(event.key)) {
+      event.preventDefault();
+      goToSlide(slideIndex + (event.key === "ArrowLeft" ? -1 : 1));
+    }
     if (event.key === "Escape") form.hidden ? closeDetail() : finishEditing();
   });
   grid.addEventListener("dblclick", (event) => {
@@ -374,7 +467,7 @@
   function render() {
     const activeId = document.activeElement?.closest(".post")?.dataset.id;
     const fragment = document.createDocumentFragment();
-    const displayedPosts = shared && !editing ? publishedPosts : posts;
+    const displayedPosts = posts;
     for (const post of displayedPosts) {
       const card = document.createElement("figure");
       card.className = "post";
@@ -401,7 +494,7 @@
         badge.alt = "Publication épinglée — position verrouillée";
         card.append(badge);
         card.title = "Post épinglé : cette position est verrouillée.";
-      } else if (post.carousel) {
+      } else if (post.carousel || post.slides?.length) {
         const badge = icon("carousel", "post-badge");
         badge.alt = "Carrousel";
         card.append(badge);
@@ -480,9 +573,9 @@
         ? "Brouillon restauré dans l’éditeur."
         : editing
           ? "Mode éditeur activé."
-          : "Mode aperçu activé.",
+          : pending ? "Aperçu de votre brouillon local." : "Mode aperçu activé.",
     );
-    if (shared && !editing && !posting) readPublished();
+    if (shared && !editing && !posting && !pending) readPublished();
     render();
   });
   grid.addEventListener("click", (event) => {
@@ -677,7 +770,7 @@
       URL.revokeObjectURL(objectURL);
     }
   }
-  function enqueueImport(files) {
+  function enqueueImport(files, mode = "posts", targetId = null) {
     if (!editing || !files?.length) return;
     const batch = Array.from(files);
     const generation = importGeneration;
@@ -688,7 +781,7 @@
         const additions = [];
         const errors = [];
         for (const file of batch.slice(0, 20)) {
-          if (posts.length + additions.length >= 100) {
+          if (mode !== "append" && posts.length + (mode === "posts" ? additions.length : 0) >= 100) {
             errors.push("Limite de 100 posts atteinte.");
             break;
           }
@@ -706,7 +799,31 @@
         if (batch.length > 20)
           errors.push("Importez au maximum 20 images à la fois.");
         if (!editing || generation !== importGeneration) return;
-        if (additions.length) {
+        if (mode === "carousel" && additions.length < 2) {
+          announce([...errors, "Choisissez au moins deux images pour le carrousel."].join(" "), true);
+          return;
+        }
+        if (mode === "append" && additions.length) {
+          const parent = posts.find((p) => p.id === targetId);
+          if (!parent) return;
+          const slides = parent.slides || [];
+          if (slides.length + additions.length > 19) {
+            announce("Carrousel limité à 20 images, couverture comprise.", true);
+            return;
+          }
+          if (targetId === openId) slideIndex = slides.length + 1;
+          commit(posts.map((p) => p !== parent ? p : {
+            ...p, slides: [...slides, ...additions],
+          }), "Slides ajoutées.");
+        } else if (mode === "carousel") {
+          const [cover, ...slides] = additions;
+          const updated = model.insert(posts, [cover]);
+          updated[1] = { ...updated[1], slides };
+          if (openId) closeDetail();
+          selectedId = cover.id;
+          commit(updated, "Carrousel créé.");
+          openPost(grid.children[1]);
+        } else if (additions.length) {
           selectedId = additions[0].id;
           commit(
             model.insert(posts, additions),
@@ -824,6 +941,7 @@
               "Brouillon local retrouvé. Connectez GitHub pour le publier.",
             );
           shareControls();
+          if (pending) render();
           await readPublished();
         }
         render();
@@ -857,6 +975,6 @@
   }
   loadComposition();
   window.addEventListener("focus", () => {
-    if (shared && ready && !editing && !posting) readPublished();
+    if (shared && ready && !editing && !posting && !pending) readPublished();
   });
 })();

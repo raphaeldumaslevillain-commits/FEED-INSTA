@@ -593,6 +593,37 @@ document.querySelector("#run").addEventListener("click", async () => {
         }
       },
     ],
+    [
+      "Carrousel en mode classique après import et rechargement",
+      async () => {
+        await clearSaved();
+        await reload();
+        toggle();
+        const transfer = await files(
+          ["../assets/posts/04-emoji.jpg", "../assets/posts/05-glace.jpg"],
+          ["couverture.jpg", "slide.jpg"],
+        );
+        const input = doc().querySelector("#slide-files");
+        input.files = transfer.files;
+        input.dispatchEvent(new (win().Event)("change"));
+        const track = () => doc().querySelector("#slide-track");
+        await waitUntil(() => track().childElementCount === 2);
+        assert(cards().length === 7, "Carrousel séparé en posts.");
+        toggle();
+        doc().querySelector("#slide-next").click();
+        await waitUntil(() => track().scrollLeft > track().clientWidth * 0.9);
+        await saved();
+        await reload();
+        assert(cards().length === 7, "Post absent de la grille classique.");
+        cards()[1].dispatchEvent(new (win().MouseEvent)("dblclick", { bubbles: true }));
+        assert(track().childElementCount === 2, "Slide perdue.");
+        toggle();
+        doc().querySelector("#slide-next").click();
+        await waitUntil(() => track().scrollLeft > track().clientWidth * 0.9);
+        doc().querySelector("#remove-slide").click();
+        assert(track().childElementCount === 1, "Retrait impossible.");
+      },
+    ],
   ];
   let failed = 0;
   for (const [name, fn] of tests) {

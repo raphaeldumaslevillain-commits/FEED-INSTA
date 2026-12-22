@@ -228,3 +228,20 @@ test("caption-only edits survive publication, reload and removal", async () => {
   assert.equal(restored[1].caption, undefined);
   assert.equal(restored[2].caption, "Nouvelle légende");
 });
+
+test("carousel slides stay grouped through local and shared saves", async () => {
+  const { client, trees } = mockGithub();
+  const draft = photos();
+  draft[1].slides = ["a","b"].map((id) => ({ ...photo, id: "upload-" + id }));
+  const local = model.restore(draft);
+  assert.equal(local[1].slides.length, 2);
+  const first = await client.publish(TOKEN, local, shared.initial().revision);
+  assert.equal(first.order.length, 7);
+  const saved = shared.postsFor(first, model);
+  assert.equal(saved[1].slides[1].id, "upload-b");
+  saved[1].slides = saved[1].slides.slice(1);
+  const second = await client.publish(TOKEN, saved, first.revision);
+  assert.equal(second.images["upload-a"], undefined);
+  assert.equal(trees.at(-1).filter((entry) => entry.sha === null).length, 1);
+  assert.throws(() => shared.validate({ ...second, slides: { expertises: ["upload-photo"] } }));
+});

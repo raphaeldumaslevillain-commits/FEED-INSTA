@@ -84,6 +84,26 @@
       ? posts.filter((p) => p.id !== id)
       : posts;
   }
+  function restoreImage(item) {
+    if (!/^upload-[a-zA-Z0-9-]{1,90}$/.test(item?.id)) return null;
+    const local =
+      typeof item.src === "string" &&
+      /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(
+        item.src,
+      );
+    const shared = globalThis.SharedFeed?.trustedImage(
+      item.id,
+      item.path,
+      item.sha,
+    );
+    if (!local && !shared) return null;
+    return {
+      id: item.id,
+      src: shared || item.src,
+      ...(shared ? { path: item.path, sha: item.sha } : {}),
+      alt: String(item.alt || "Nouveau post").slice(0, 200),
+    };
+  }
   function restore(value) {
     if (!Array.isArray(value) || value.length > 100) return fresh();
     const originals = new Map(initialPosts.map((p) => [p.id, p]));
@@ -93,22 +113,10 @@
       if (!item || seen.has(item.id)) continue;
       if (originals.has(item.id)) restored.push({ ...originals.get(item.id) });
       else if (typeof item.id === "string" && item.id.startsWith("upload-")) {
-        const local =
-          typeof item.src === "string" &&
-          /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(
-            item.src,
-          );
-        const shared = globalThis.SharedFeed?.trustedImage(
-          item.id,
-          item.path,
-          item.sha,
-        );
-        if (!local && !shared) continue;
+        const image = restoreImage(item);
+        if (!image) continue;
         restored.push({
-          id: item.id,
-          src: shared || item.src,
-          ...(shared ? { path: item.path, sha: item.sha } : {}),
-          alt: String(item.alt || "Nouveau post").slice(0, 200),
+          ...image,
           uploaded: true,
           pinned: false,
           carousel: false,
@@ -125,6 +133,19 @@
         captions.set(item.id, item.caption.slice(0, 2200));
     for (const post of restored)
       if (captions.has(post.id)) post.caption = captions.get(post.id);
+    const byId = new Map(restored.map((post) => [post.id, post]));
+    for (const item of value) {
+      const post = byId.get(item?.id);
+      if (!post || post.slides || !Array.isArray(item.slides)) continue;
+      const slides = [];
+      for (const entry of item.slides.slice(0, 19)) {
+        const image = restoreImage(entry);
+        if (!image || seen.has(image.id)) continue;
+        seen.add(image.id);
+        slides.push(image);
+      }
+      if (slides.length) post.slides = slides;
+    }
     return restored;
   }
   return Object.freeze({ initialPosts, fresh, swap, insert, remove, restore });
