@@ -119,6 +119,12 @@
     // A stale or corrupted saved composition cannot drop source posts.
     for (const original of initialPosts.slice(1))
       if (!seen.has(original.id)) restored.push({ ...original });
+    const captions = new Map();
+    for (const item of value)
+      if (typeof item?.caption === "string" && item.caption)
+        captions.set(item.id, item.caption.slice(0, 2200));
+    for (const post of restored)
+      if (captions.has(post.id)) post.caption = captions.get(post.id);
     return restored;
   }
   return Object.freeze({ initialPosts, fresh, swap, insert, remove, restore });

@@ -51,6 +51,12 @@
     ) {
       throw new Error("La composition partagée est illisible.");
     }
+    if (manifest.captions !== undefined && (
+      !manifest.captions || typeof manifest.captions !== "object" ||
+      Array.isArray(manifest.captions) ||
+      Object.entries(manifest.captions).some(([id, value]) =>
+        !manifest.order.includes(id) || typeof value !== "string" || value.length > 2200)
+    )) throw new Error("Les légendes partagées sont invalides.");
     const added = new Set(manifest.order.filter((id) => !originals.has(id)));
     if (Object.keys(manifest.images).length !== added.size)
       throw new Error("La liste des photos partagées est incomplète.");
@@ -78,7 +84,7 @@
     return model.restore(
       validate(manifest).order.map((id) => {
         const image = manifest.images[id];
-        return image ? { id, ...image } : { id };
+        return { ...image, id, caption: manifest.captions?.[id] };
       }),
     );
   }
@@ -193,6 +199,7 @@
       const next = {
         version: 1,
         revision: random(),
+        captions: Object.fromEntries(posts.filter((p) => p.caption).map((p) => [p.id, p.caption])),
         order: posts.map((post) => post.id),
         images: {},
       };
@@ -252,6 +259,7 @@
       }
       if (
         !entries.length &&
+        next.order.every((id) => next.captions[id] === current.manifest.captions?.[id]) &&
         JSON.stringify(next.order) === JSON.stringify(current.manifest.order)
       )
         return current.manifest;

@@ -162,9 +162,31 @@ document.querySelector("#run").addEventListener("click", async () => {
           "Drag actif hors mode éditeur.",
         );
         assert(
-          cards().every((card) => card.tabIndex === -1),
-          "Post interactif hors mode éditeur.",
+          cards().every((card) => card.tabIndex === 0),
+          "Publication inaccessible au clavier.",
         );
+        const open = () => cards()[0].dispatchEvent(
+          new (win().MouseEvent)("dblclick", { bubbles: true }),
+        );
+        open();
+        assert(!doc().querySelector("#publication").hidden, "Post fermé.");
+        assert(doc().querySelector("#edit-caption").hidden, "Édition en mode public.");
+        toggle();
+        doc().querySelector("#edit-caption").click();
+        const field = doc().querySelector("#caption-input");
+        field.value = "Première ligne\nDeuxième ligne\nTroisième ligne";
+        field.dispatchEvent(new (win().Event)("input"));
+        doc().querySelector("#caption-form").requestSubmit();
+        const preview = doc().querySelector("#caption-preview");
+        assert(preview.clientHeight > 0 && preview.scrollHeight > preview.clientHeight,
+          "La légende longue doit être tronquée.");
+        doc().querySelector("#close-post").click();
+        await saved();
+        await reload();
+        open();
+        assert(doc().querySelector("#caption-preview span").textContent === field.value,
+          "Légende perdue après rechargement.");
+        doc().querySelector("#close-post").click();
         checkPin();
       },
     ],

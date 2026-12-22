@@ -10,11 +10,11 @@
     />
     <title>Anekdote · Feed Instagram</title>
     <link rel="icon" href="assets/profile.jpg" />
-    <link rel="stylesheet" href="styles.css?v=3" />
-    <script src="shared-feed.js?v=4" defer></script>
-    <script src="model.js?v=3" defer></script>
+    <link rel="stylesheet" href="styles.css?v=5" />
+    <script src="shared-feed.js?v=5" defer></script>
+    <script src="model.js?v=5" defer></script>
     <script src="storage.js?v=3" defer></script>
-    <script src="app.js?v=3" defer></script>
+    <script src="app.js?v=5" defer></script>
   </head>
   <body>
     <main class="workspace" aria-label="Simulateur de feed Instagram Anekdote">
@@ -228,6 +228,38 @@
               ></div>
             </section>
           </div>
+          <article id="publication" hidden aria-label="Publication Instagram">
+            <header class="publication-title">
+              <button type="button" id="close-post" aria-label="Retour au profil">
+                <img class="icon" src="assets/icons/arrow-left.svg" alt="" />
+              </button>
+              <small>ANEKDOTEFR</small>Publications
+            </header>
+            <div class="publication-author">
+              <img src="assets/profile.jpg" alt="" />
+              <strong>anekdotefr</strong>
+              <img class="icon" src="assets/icons/dots.svg" alt="" />
+            </div>
+            <img id="publication-photo" alt="" />
+            <form id="caption-form" hidden>
+              <label for="caption-input">Légende</label>
+              <textarea id="caption-input" rows="6" maxlength="2200"
+                placeholder="Écrire une légende…"></textarea>
+              <div>
+                <button type="button" id="cancel-caption">Annuler</button>
+                <button type="submit">Enregistrer</button>
+              </div>
+            </form>
+            <div class="publication-actions" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 21C9 18 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-7 10-10 13Z"/></svg>
+              <svg viewBox="0 0 24 24"><path d="M21 21l-5-1.6A9.5 9.5 0 1 1 20 15Z"/></svg>
+              <img class="icon" src="assets/icons/repeat.svg" alt="" />
+              <svg viewBox="0 0 24 24"><path d="M2 3h20L13 22l-3-11Z M10 11 22 3"/></svg>
+              <svg viewBox="0 0 24 24"><path d="M4 3h16v19l-8-6-8 6Z"/></svg>
+            </div>
+            <p id="caption-preview"><strong>anekdotefr</strong> <span></span></p>
+            <button type="button" id="edit-caption" hidden></button>
+          </article>
           <div class="bottom-nav" aria-hidden="true">
             <img class="icon" src="assets/icons/home.svg" alt="" /><img
               class="icon"
@@ -256,7 +288,7 @@
         <div id="editor-controls" class="editor-controls" hidden>
           <div class="editor-heading">
             <span>COMPOSITION DU FEED</span>
-            <p>Testez votre prochain post.</p>
+            <p>Double-cliquez sur un post pour modifier sa légende.</p>
           </div>
           <section
             class="shared-controls"

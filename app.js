@@ -285,6 +285,92 @@
         ),
       );
   }
+  const profile = document.querySelector(".phone-scroll");
+  const detail = document.querySelector("#publication");
+  const photo = document.querySelector("#publication-photo");
+  const closePost = document.querySelector("#close-post");
+  const caption = document.querySelector("#caption-preview");
+  const editCaption = document.querySelector("#edit-caption");
+  const form = document.querySelector("#caption-form");
+  const field = document.querySelector("#caption-input");
+  let openId = null;
+  let scrollPosition = 0;
+  let lastTap = null;
+
+  function preview(value) {
+    caption.hidden = !value.trim();
+    caption.querySelector("span").textContent = value.trim();
+  }
+  function showPost() {
+    const post = (shared && !editing ? publishedPosts : posts).find((p) => p.id === openId);
+    if (!post) return closeDetail();
+    photo.src = post.src;
+    photo.alt = post.alt;
+    editCaption.hidden = !editing || !form.hidden;
+    editCaption.textContent = post.caption ? "Modifier la légende" : "Ajouter une légende";
+    if (form.hidden) {
+      field.value = post.caption || "";
+      preview(field.value);
+    }
+  }
+  function openPost(card) {
+    if (!card || !detail.hidden) return;
+    openId = card.dataset.id;
+    scrollPosition = profile.scrollTop;
+    profile.hidden = true;
+    detail.hidden = false;
+    detail.scrollTop = 0;
+    showPost();
+    closePost.focus({ preventScroll: true });
+  }
+  function closeDetail() {
+    const id = openId;
+    openId = null;
+    detail.hidden = form.hidden = true;
+    photo.hidden = profile.hidden = false;
+    profile.scrollTop = scrollPosition;
+    grid.querySelector('[data-id="' + CSS.escape(id) + '"]')?.focus({ preventScroll: true });
+  }
+  function finishEditing() {
+    form.hidden = true;
+    photo.hidden = false;
+    showPost();
+    editCaption.focus({ preventScroll: true });
+  }
+  closePost.addEventListener("click", () => {
+    if (!form.hidden) form.requestSubmit();
+    closeDetail();
+  });
+  editCaption.addEventListener("click", () => {
+    photo.hidden = editCaption.hidden = true;
+    form.hidden = false;
+    field.focus();
+  });
+  field.addEventListener("input", () => preview(field.value));
+  document.querySelector("#cancel-caption").addEventListener("click", finishEditing);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const value = field.value.trim();
+    if (posts.some((p) => p.id === openId && (p.caption || "") !== value))
+      commit(posts.map((p) => p.id === openId ? { ...p, caption: value } : p),
+        "Légende mise à jour.");
+    finishEditing();
+  });
+  detail.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") form.hidden ? closeDetail() : finishEditing();
+  });
+  grid.addEventListener("dblclick", (event) => {
+    if (!event.target.closest(".drag-handle")) openPost(event.target.closest(".post"));
+  });
+  grid.addEventListener("pointerup", (event) => {
+    if (event.pointerType !== "touch" || !event.isPrimary || event.target.closest(".drag-handle")) return;
+    const card = event.target.closest(".post");
+    if (card && lastTap?.card === card && event.timeStamp - lastTap.time < 350 &&
+        Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < 28) {
+      lastTap = null;
+      openPost(card);
+    } else lastTap = { card, time: event.timeStamp, x: event.clientX, y: event.clientY };
+  });
   function render() {
     const activeId = document.activeElement?.closest(".post")?.dataset.id;
     const fragment = document.createDocumentFragment();
@@ -334,9 +420,12 @@
         handle.append(icon("grid-dots"));
         card.append(handle);
       }
+      card.tabIndex = 0;
+      card.title = (card.title ? card.title + " " : "") + "Double-clic ou Entrée pour ouvrir.";
       fragment.append(card);
     }
     grid.replaceChildren(fragment);
+    if (openId) showPost();
     grid.setAttribute(
       "aria-label",
       `${displayedPosts.length} publications du feed`,
@@ -377,6 +466,7 @@
     }
   }
   toggle.addEventListener("click", () => {
+    if (!form.hidden) form.requestSubmit();
     editing = !editing;
     importGeneration++;
     selectedId = null;
@@ -416,6 +506,10 @@
       swap(selectedId, target.id);
   }
   grid.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.target.closest(".drag-handle")) {
+      openPost(event.target.closest(".post"));
+      return;
+    }
     if (!editing || event.target.closest(".post")?.dataset.pinned === "true")
       return;
     const steps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 };

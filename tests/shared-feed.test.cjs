@@ -209,3 +209,22 @@ test("only canonical photo paths are accepted and the pinned post cannot move", 
   ];
   assert.throws(() => shared.validate(manifest), /illisible/);
 });
+
+test("caption-only edits survive publication, reload and removal", async () => {
+  const { client, trees } = mockGithub();
+  const posts = photos();
+  posts[0].caption = "Épinglé";
+  posts[1].caption = "Photo\n✨";
+  const first = await client.publish(TOKEN, posts, shared.initial().revision);
+  const draft = shared.postsFor(first, model);
+  assert.equal(draft[0].caption, "Épinglé");
+  assert.equal(draft[1].caption, "Photo\n✨");
+  draft[1].caption = "";
+  draft[2].caption = "Nouvelle légende";
+  const second = await client.publish(TOKEN, draft, first.revision);
+  assert.equal(trees.at(-1).length, 1);
+  assert.notEqual(first.revision, second.revision);
+  const restored = shared.postsFor(second, model);
+  assert.equal(restored[1].caption, undefined);
+  assert.equal(restored[2].caption, "Nouvelle légende");
+});
