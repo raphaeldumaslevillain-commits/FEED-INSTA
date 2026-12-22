@@ -39,7 +39,7 @@ globalThis.releasedFeed = Object.freeze([
   },
   {
     "id": "upload-noel2026-0",
-    "src": "feed/images/upload-noel2026-0.jpg",
+    "src": "feed/images/upload-noel2026-0-v7.jpg",
     "alt": "Récap Noël — L’équipe Anekdote",
     "caption": "Notre plus belle collab de l’année ? L’équipe. 🧡\n\nAu programme de cette fin d’année :\n/01 Un déjeuner fabuleux\n/02 Des pas de danse indienne (presque) synchronisés\n/03 Un micro que personne ne voulait rendre\n\nOn vous souhaite un Noël aussi joyeux, et aussi bien entouré que le notre🎄\n\nTaguez la personne qui ne lâche jamais le micro 🎤\n\n#Anekdote #RécapNoël #VieDAgence #TeamBuilding #Noël2026",
     "pinned": false,
