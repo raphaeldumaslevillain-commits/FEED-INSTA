@@ -169,7 +169,7 @@ document.querySelector("#run").addEventListener("click", async () => {
         cards()[1].dispatchEvent(new (win().MouseEvent)("dblclick", { bubbles: true }));
         const media = doc().querySelector("#slide-track");
         assert(media.children.length === 6, "Carrousel Peugeot incomplet.");
-        await waitUntil(() => media.querySelector("video")?.readyState >= 1);
+        await waitUntil(() => [...media.children].every((img) => img.naturalWidth > 0));
         doc().querySelector("#close-post").click();
         const open = () => cards()[0].dispatchEvent(
           new (win().MouseEvent)("dblclick", { bubbles: true }),

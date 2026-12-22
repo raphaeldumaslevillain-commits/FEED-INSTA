@@ -16,15 +16,14 @@
       },
       {
         id: "peugeot",
-        src: "assets/posts/peugeot/01.png",
-        alt: "Why it worked — Peugeot au Mondial de l’Auto 2026",
+        src: "assets/posts/peugeot/01.jpg", alt: "Anekdote accompagne Peugeot — Mondial de l’auto 2026",
         carousel: true,
         frames: Object.freeze([
-          { src: "assets/posts/peugeot/02.png", alt: "Faire vivre Peugeot au-delà du stand" },
-          { src: "assets/posts/peugeot/03.png", alt: "Cinq sensibilités, un même fil rouge" },
-          { src: "assets/posts/peugeot/04.png", alt: "Le bon profil, le bon récit" },
-          { src: "assets/posts/peugeot/05.png", alt: "Une marque, plusieurs récits" },
-          { src: "assets/posts/peugeot/06.mp4", alt: "We are impact makers", video: true },
+          { src: "assets/posts/peugeot/02.jpg", alt: "Gabriel Rippe à la rencontre des Meilleurs Ouvriers de France" },
+          { src: "assets/posts/peugeot/03.jpg", alt: "Célébration du partenariat Peugeot et Stade Toulousain" },
+          { src: "assets/posts/peugeot/04.jpg", alt: "Immersion dans l’univers du WEC" },
+          { src: "assets/posts/peugeot/05.jpg", alt: "Peugeot et Pathé avec l’équipe du Fantôme de l’Opéra" },
+          { src: "assets/posts/peugeot/06.jpg", alt: "Célébration du partenariat Peugeot et Rossignol" },
         ].map(Object.freeze)),
       },
       {

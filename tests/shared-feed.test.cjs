@@ -253,7 +253,7 @@ test("Peugeot survives legacy manifests, reset and deletion attempts", () => {
   assert.deepEqual(posts, model.fresh());
   assert.equal(posts[1].id, "peugeot");
   assert.equal(posts[1].frames.length, 5);
-  assert.equal(posts[1].frames[4].video, true);
+  assert.equal(posts[1].frames[4].src, "assets/posts/peugeot/06.jpg");
   assert.equal(model.remove(posts, "peugeot"), posts);
   assert.deepEqual(model.restore(posts), posts);
 });
