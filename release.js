@@ -8,6 +8,14 @@ globalThis.releasedFeed = Object.freeze([
     "slides": []
   },
   {
+    "id": "upload-recap2026",
+    "src": "feed/images/upload-recap2026.webp",
+    "alt": "Récap 2026 — Anekdote",
+    "pinned": false,
+    "carousel": false,
+    "slides": []
+  },
+  {
     "id": "upload-yvesrocher2026-1",
     "src": "feed/images/upload-yvesrocher2026-1.jpg",
     "alt": "Yves Rocher — L’Atelier des Vœux Enchantés",

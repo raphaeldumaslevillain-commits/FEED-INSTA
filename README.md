@@ -2,7 +2,7 @@
 
 [Ouvrir le feed](https://raphaeldumaslevillain-commits.github.io/FEED-INSTA/)
 
-La page publique affiche uniquement le téléphone et ses neuf publications. Double-cliquer ou toucher deux fois un visuel pour ouvrir la publication. Utiliser les flèches ou balayer les images pour parcourir un carrousel. Échap revient à la grille.
+La page publique affiche uniquement le téléphone et ses dix publications. Double-cliquer ou toucher deux fois un visuel pour ouvrir la publication. Utiliser les flèches ou balayer les images pour parcourir un carrousel. Échap revient à la grille.
 
 Le contenu de la page est fourni par `release.js` dans la branche `main`. Les médias sont enregistrés dans `assets/posts/` et `feed/images/`. Pour diffuser une autre sélection, modifier le fichier et les médias dans Git puis actualiser le numéro de version du script dans `index.html`. La page ne lit aucun brouillon local et ne contacte plus l’API GitHub.
 
