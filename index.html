@@ -10,12 +10,25 @@
     />
     <title>Anekdote · Feed Instagram</title>
     <link rel="icon" href="assets/profile.jpg" />
-    <link rel="stylesheet" href="styles.css?v=9" />
+    <link rel="stylesheet" href="styles.css?v=10" />
     <script src="release.js?v=3" defer></script>
-    <script src="app.js?v=9" defer></script>
+    <script src="app.js?v=10" defer></script>
   </head>
   <body>
     <main class="workspace" aria-label="Simulateur de feed Instagram Anekdote">
+      <section class="preview-tools" aria-label="Ajout de posts temporaires">
+        <div class="preview-actions">
+          <button type="button" class="preview-add" id="preview-add">
+            <span aria-hidden="true">+</span> Ajouter un post
+          </button>
+          <button type="button" class="preview-reset" id="preview-reset" hidden>
+            Retirer les ajouts
+          </button>
+          <input type="file" id="preview-file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp,.gif,.avif" hidden />
+        </div>
+        <p class="preview-note">Les ajouts disparaissent à l’actualisation.</p>
+        <p class="preview-status" id="preview-status" role="status" aria-live="polite"></p>
+      </section>
       <div class="phone" aria-label="Aperçu iPhone">
         <img
           class="phone-bezel"
@@ -222,7 +235,7 @@
               <div
                 class="post-grid"
                 id="post-grid"
-                aria-label="Neuf publications du feed"
+                aria-label="Dix publications du feed"
               ></div>
             </section>
           </div>

@@ -1,6 +1,8 @@
 (function () {
   "use strict";
-  const posts = window.releasedFeed;
+  const posts = [...window.releasedFeed];
+  const temporaryPosts = [];
+  let nextPreviewId = 0;
   const grid = document.querySelector("#post-grid");
   function icon(name, className = "") {
     const image = document.createElement("img");
@@ -177,5 +179,87 @@
     document.querySelector("#publication-count").textContent =
       535 + posts.length;
   }
+
+  // Imported images live only in this page's memory; nothing is sent or saved.
+  const addButton = document.querySelector("#preview-add");
+  const resetButton = document.querySelector("#preview-reset");
+  const fileInput = document.querySelector("#preview-file");
+  const status = document.querySelector("#preview-status");
+  let importing = false;
+
+  function setPreviewStatus(message = "", error = false) {
+    status.dataset.error = String(error);
+    status.textContent = message;
+  }
+
+  function updatePreviewControls() {
+    addButton.disabled = importing;
+    resetButton.hidden = temporaryPosts.length === 0;
+    resetButton.disabled = importing;
+    const count = temporaryPosts.length;
+    setPreviewStatus(count ? count + " post" + (count > 1 ? "s temporaires" : " temporaire") : "");
+  }
+
+  addButton.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", async () => {
+    const file = fileInput.files?.[0];
+    fileInput.value = "";
+    if (!file || importing) return;
+    if (file.size > 20 * 1024 * 1024) {
+      setPreviewStatus("Image trop volumineuse (20 Mo maximum).", true);
+      return;
+    }
+    const supported = /^image\/(jpeg|png|webp|gif|avif)$/i;
+    if (!supported.test(file.type) && !(file.type === "" && /\.(jpe?g|png|webp|gif|avif)$/i.test(file.name))) {
+      setPreviewStatus("Choisis une image JPG, PNG, WebP, GIF ou AVIF.", true);
+      return;
+    }
+    importing = true;
+    updatePreviewControls();
+    setPreviewStatus("Chargement de l’image…");
+    let url = "";
+    try {
+      url = URL.createObjectURL(file);
+      const testImage = new Image();
+      testImage.src = url;
+      await testImage.decode();
+      const post = {
+        id: "preview-" + (++nextPreviewId),
+        src: url,
+        alt: "Post temporaire — " + file.name,
+        pinned: false,
+        carousel: false,
+        slides: [],
+      };
+      if (!detail.hidden) closeDetail();
+      const firstUnpinned = posts.findIndex((p) => !p.pinned);
+      posts.splice(firstUnpinned < 0 ? posts.length : firstUnpinned, 0, post);
+      temporaryPosts.push(post);
+      render();
+      profile.scrollTop = 0;
+    } catch (error) {
+      if (url) URL.revokeObjectURL(url);
+      importing = false;
+      updatePreviewControls();
+      setPreviewStatus("Impossible d’ouvrir cette image. Essaie un autre fichier.", true);
+      return;
+    }
+    importing = false;
+    updatePreviewControls();
+  });
+
+  resetButton.addEventListener("click", () => {
+    if (importing) return;
+    if (!detail.hidden) closeDetail();
+    for (const post of temporaryPosts) URL.revokeObjectURL(post.src);
+    temporaryPosts.length = 0;
+    posts.splice(0, posts.length, ...window.releasedFeed);
+    render();
+    profile.scrollTop = 0;
+    updatePreviewControls();
+    addButton.focus({ preventScroll: true });
+  });
+
+  updatePreviewControls();
   render();
 })();

@@ -37,12 +37,11 @@
       viewport.addEventListener("load", () => {
         const ready = () => {
           const toggle =
-            viewport.contentDocument.querySelector("#editor-toggle");
+            viewport.contentDocument.querySelector("#preview-add");
           if (!toggle || toggle.disabled) {
             setTimeout(ready, 20);
             return;
           }
-          if (params.get("edit") === "1") toggle.click();
           document.body.dataset.ready = "true";
         };
         ready();
